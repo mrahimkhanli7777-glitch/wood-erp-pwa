@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wood ERP">
+    <link rel="manifest" href="pwa_manifest.json">
+    <title>Wood ERP - مدیریت کارگاه چوب</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #0f172a;
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .app-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .app-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-decoration: none;
+            color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+        }
+
+        .app-card:active {
+            transform: scale(0.98);
+        }
+
+        .app-card:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .app-card.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .app-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .app-desc {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .install-prompt {
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #475569;
+            text-align: center;
+            display: none;
+        }
+
+        .install-prompt.show {
+            display: block;
+        }
+
+        .install-btn {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .version {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪵 Wood ERP</h1>
+        <p class="subtitle">سیستم مدیریت کارگاه چوب و MDF</p>
+
+        <div class="app-grid">
+            <a href="wood_erp_v1.0.3_accounting_fixed.html" class="app-card">
+                <div class="app-icon">📊</div>
+                <div class="app-title">سیستم حسابداری</div>
+                <div class="app-desc">انبارداری، حسابداری، مودیان، کاردکس و گزارشات مالی</div>
+            </a>
+
+            <a href="model_builder_v34_2026-11-28.html" class="app-card secondary">
+                <div class="app-icon">🎨</div>
+                <div class="app-title">طراح کابینت 3D</div>
+                <div class="app-desc">طراحی سه‌بعدی کابینت و تولید لیست برش</div>
+            </a>
+        </div>
+
+        <div class="install-prompt" id="installPrompt">
+            <div>برای نصب روی صفحه اصلی موبایل:</div>
+            <button class="install-btn" id="installBtn">📥 نصب اپلیکیشن</button>
+            <div style="margin-top: 10px; font-size: 11px;">
+                iOS: دکمه Share → Add to Home Screen
+            </div>
+        </div>
+
+        <div class="version">
+            نسخه 1.0.3 | ۱۸ آذر ۱۴۰۵
+        </div>
+    </div>
+
+    <script>
+        // PWA Installation
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').classList.add('show');
+        });
+
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response: ${outcome}`);
+                deferredPrompt = null;
+                document.getElementById('installPrompt').classList.remove('show');
+            }
+        });
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(reg => console.log('Service Worker registered', reg))
+                .catch(err => console.log('Service Worker registration failed', err));
+        }
+
+        // Show install prompt on iOS
+        const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+        const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
+        
+        if (isIos && !isInStandaloneMode) {
+            document.getElementById('installPrompt').classList.add('show');
+        }
+    </script>
+</body>
+</html>

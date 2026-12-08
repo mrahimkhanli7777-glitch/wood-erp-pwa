@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>سازندهٔ کابینت | نسخهٔ ۳۴ — ۲۰۲۶-۱۱-۲۸</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px Tahoma,sans-serif;background:#1e2227;color:#e8e8e8;display:flex;height:100vh}
+#lsz{width:6px;flex:none;cursor:ew-resize;background:#3b82f6;opacity:.5}#lsz:hover{opacity:1}#L{width:230px;padding:8px;overflow:auto;background:#262b32}#M{flex:1;display:flex;flex-direction:column;min-width:0}#R{height:34vh;flex:none;overflow:auto;background:#262b32;padding:8px;border-top:2px solid #3b82f6}
+.grp{border:2px solid transparent;border-radius:6px;padding:4px;margin:4px 0;cursor:pointer}#gL{border-color:#1d4ed8;background:#93c5fd22}#gU{border-color:#15803d;background:#86efac22}.grp.act{box-shadow:0 0 0 2px #fff inset}
+canvas{flex:1;min-height:0;width:100%;background:#2d333b;display:block}
+button,select,input{font:inherit}button{background:#3b82f6;color:#fff;border:0;border-radius:4px;padding:4px 8px;margin:2px;cursor:pointer}button.g{background:#444}button.on{background:#16a34a}button.r{background:#b91c1c}
+input[type=text],input[type=number],select{background:#1e2227;color:#fff;border:1px solid #555;border-radius:3px;padding:3px;width:100%}
+h4{margin:8px 0 4px;color:#9cc}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #444;padding:2px 4px;text-align:center}tr.sel{background:#1d4ed8}
+.row{display:flex;gap:4px;align-items:center;margin:3px 0}.row label{width:70px;flex:none}
+#bar{padding:4px;background:#262b32}#card{position:absolute;background:#10151cee;border:1px solid #3b82f6;border-radius:6px;padding:8px;width:260px;display:none;z-index:5}
+.palList{max-height:220px;overflow:auto;background:#1e2227;border:1px solid #555;border-radius:3px;margin-top:3px}.palList .lib{padding:3px 6px}
+.lib{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #444}
+#preview{display:none}.previewing #preview{display:flex;flex:1;min-height:0;flex-direction:column;background:#293039}.previewing #bar,.previewing #cv,.previewing #card,.previewing #L>:not(details){display:none!important}#preview header{background:#18292c;padding:8px}#unitSvg{flex:1;min-height:0;width:100%}
+.ce{width:56px;background:#222;color:#fff;border:1px solid #555}</style></head><body>
+<div id="L"><details open style="background:#18292c;padding:8px;border-radius:6px"><summary><b>الگوهای یونیت · نسخهٔ ۳۴</b></summary><label for="tpl">مشاهدهٔ الگو</label><select id="tpl"></select><p id="tplInfo" aria-live="polite" style="white-space:pre-line;line-height:1.65"></p><small id="tplNote"></small><button id="tplApply" type="button">شروع مدل از این الگو</button></details><div id="unitRules" hidden style="padding:6px;background:#18292c"><h4>اجزای فعال این مدل</h4><small>تیک هر گروه را بردار تا از مدل و آنالیز کنار گذاشته شود. برای حذف تکی، × ردیف جدول را بزن.</small><div id="groups"></div><div id="drawerForm"></div><small id="unitHint"></small></div><h4>مشخصات کمد در حال ساخت</h4>
+<div class="row"><label>اسم/کد</label><input type="text" id="mname" value="کمد هوایی ۱"></div>
+<div class="row"><label>ارتفاع H</label><input type="number" id="vH" value="900"></div>
+<div class="row"><label>عرض W</label><input type="number" id="vW" value="800"></div>
+<div class="row"><label>عمق D</label><input type="number" id="vD" value="350"></div>
+<div class="row"><label>تعداد طبقات</label><input type="number" id="vF" min="0" max="10" value="0"></div>
+<div class="row"><label>ضخامت T</label><input type="number" id="vT" value="16"></div>
+<div class="row"><label>PVC</label><input type="number" id="vP" value="2"></div>
+<div class="row"><label>پشت</label><select id="oBack"><option value="none">بدون پشت</option><option value="stapl">منگنه</option><option value="groove">شیاری</option></select></div>
+<div class="row"><label>مونتاژ</label><select id="oAsm"><option value="SD">پیچ از بغل</option><option value="UD">بالا-پایین</option></select></div>
+<div class="row"><label>جهت درب (پایین)</label><select id="oDir"><option value="v">عمودی</option><option value="h">افقی</option></select></div>
+<div class="row"><label>تعداد درب</label><select id="oDoor"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></div><div class="row"><label>مدل درب</label><select id="oSplit"><option value="0">ساده</option><option value="1">دو قسمتی</option></select></div>
+<div id="spl" style="display:none"><div class="grp" id="gL" data-sec="L" onclick="grpPick('L')"><div class="row"><label>ارتفاع پایین HS</label><input type="number" id="vHS" value="450"></div><div class="row"><label>عمق پایین DL</label><input type="number" id="vDL" value="350"></div><div class="row"><label>تعداد طبقه پایین</label><input type="number" id="vFL" min="0" max="10" value="0"></div></div>
+<div class="grp" id="gU" data-sec="U" onclick="grpPick('U')"><div class="row"><label>عمق بالا DU</label><input type="number" id="vDU" value="450"></div><div class="row"><label>تعداد طبقه بالا</label><input type="number" id="vFU" min="0" max="10" value="0"></div><div class="row"><label>درب بالا</label><select id="oDoorU"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></div><div class="row"><label>جهت درب بالا</label><select id="oDirU"><option value="v">عمودی</option><option value="h">افقی</option></select></div></div></div><div class="row"><label>لب مخفی (+۲ سانت)</label><select id="oLip"><option value="0">خیر</option><option value="1">بله</option></select> <label>اندازه لب (mm)</label><input type="number" id="vLipMM" value="20" min="0" step="1"></div>
+<div class="row" id="bShS" style="display:none"><button onclick="addShelf('L')">+ طبقه پایین</button><button onclick="addShelf('U')">+ طبقه بالا</button></div>
+<h4>پالت قطعات</h4>
+<div class="pal"><button class="r" onclick="clearAll()">شروع از صفر (حذف همه)</button><button onclick="palToggle()">+ قطعه مازاد ▾</button><div id="palList" class="palList" style="display:none"></div></div>
+<h4>کتابخانه</h4><button onclick="saveLib()">ثبت شود</button><button class="g" onclick="exportJ()">خروجی JSON</button><button class="g" onclick="newM()">جدید</button><br><button class="g" onclick="libOut()">ذخیرهٔ کل کتابخانه (JSON)</button><button class="g" onclick="$('libIn').click()">بارگذاری کتابخانه</button><button onclick="saveHtml()">ذخیرهٔ کل فایل HTML</button><input type="file" id="libIn" accept=".json" style="display:none" onchange="libInp(this)"><script id="embLib" type="application/json">[]</script>
+<div id="lib"></div></div>
+<div id="lsz" title="کشیدن برای تغییر عرض"></div><div id="M"><div id="bar">
+<b>محور حرکت:</b> <button id="aX" class="g" onclick="ax('x')">X</button><button id="aY" class="on" onclick="ax('y')">Y</button><button id="aZ" class="g" onclick="ax('z')">Z</button>
+<span style="color:#9ab;border:1px solid #567;padding:2px 6px">برش روی قطعه انتخابی: ارتفاع از کف <input id="nY" value="435" style="width:50px"> ارتفاع <input id="nH" value="30" style="width:40px"> عمق از جلو <input id="nD" value="50" style="width:40px"> <button onclick="ntSet()">اعمال</button> <button onclick="ntClr()">حذف برش</button> <button onclick="saveCut()">ثبت تصویر و مدل</button></span> <span style="color:#9ab">شفافیت کل تصویر <input type="range" id="vAl" min="5" max="100" value="100" style="width:70px"> کیفیت <input type="range" id="vRs" min="25" max="200" value="100" style="width:70px"></span><button id="snB" class="on" onclick="togSnap()">چسبیدن: روشن</button> <button id="mvB" class="g" onclick="togMv()">ماژول XYZ: خاموش (درب با کلیک باز می‌شود)</button><button class="g" onclick="undo()">Undo</button><button class="g" onclick="view('i')">ایزومتریک</button><button class="g" onclick="view('f')">روبرو</button><button class="g" onclick="view('t')">بالا</button>
+<span style="color:#aaa"> کشیدن روی قطعه = جابجایی؛ کشیدن روی خالی = چرخش؛ چرخ ماوس = زوم</span></div>
+<section id="preview"><header><strong id="previewName"></strong> · پیش‌نمایش شماتیک، نه نقشهٔ برش <label>زاویهٔ دید <input type="range" id="turn" min="-65" max="65" value="30"></label> <button id="leavePreview">بازگشت به مدل فعال</button></header><svg id="unitSvg" xmlns="http://www.w3.org/2000/svg" role="img"></svg></section><canvas id="cv"></canvas><div id="card"></div>
+<div id="R"><h4 id="analysisTitle">جدول آنالیز</h4><table id="tb"></table><div id="msg" style="color:#fa0;margin-top:6px"></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let V={H:900,W:800,D:350,T:16,P:2,n:2,HS:450,DU:450,DL:350},O={back:'stapl',asm:'SD',door:2,dir:'v',split:0,doorU:2,dirU:'v',lip:0,lipMM:20,fl:0},ov={},extra=[],sel=null,axis='y',snap=localStorage.getItem('mb_snap')!=='0',hist=[];
+let yaw=-0.6,pit=0.45,zoom=0.4,faces=[];
+const cv=$('cv'),cx=cv.getContext('2d');
+function ev(s,extraV){try{return Function('H','W','D','T','n','P','HS','DU','DL','return ('+s+')')(V.H,V.W,V.D,V.T,O.door,V.P,V.HS,V.DU,V.DL)}catch(e){return NaN}}
+function doors(id,nm,y0,h,z,dir,n){const r=[];for(let i=0;i<n;i++){
+ if(dir=='v')r.push({id:id+i,name:nm+(i+1),role:'door',sx:'(W-'+(n-1)+'*2)/'+n+'-3',sy:h+'-3',sz:'16',px:'((W-'+(n-1)+'*2)/'+n+')*'+i+'+2*'+i+'+1',py:y0+'+1',pz:z,e:[1,1,1,1]});
+ else r.push({id:id+i,name:nm+(i+1),role:'door',sx:'W-3',sy:'(('+h+')-'+(n-1)+'*2)/'+n+'-3',sz:'16',px:'1',py:y0+'+(('+h+')-'+(n-1)+'*2)/'+n+'*'+i+'+2*'+i+'+1',pz:z,e:[1,1,1,1]})}return r}
+function gen(){
+ const a=[],{back,asm}=O,UD=asm=='UD';
+ const wx=UD?'W':'W-2*T',wp=UD?'0':'T';
+ const F=O.fl|0,SH=(lo,hi,dz,tag,F=O.fl|0)=>{for(let i=0;i<F;i++)a.push({id:tag+i,name:'طبقه',role:'shelf',sx:'W-2*T',sy:'T',sz:back=='groove'?'('+dz+')-19':dz,px:'T',py:lo+'+('+hi+'-('+lo+'))*'+(i+1)+'/'+(F+1)+'-T/2',pz:back=='groove'?'19':'0',e:[1,0,0,0]})};
+ const hasDoors=O.door>0&&!O.off?.includes('door'),DM=hasDoors&&!O.split&&O.dir=='h'&&!O.lip&&O.door>1;
+ if(F&&!O.split)SH('T','(H-T)',DM?'D-P':'D-30','fl');
+ if(O.split){SH('T','(HS-T)','DL-30','flL',O.flL|0);SH('(HS+T)','(H-T)','DU-30','flU',O.flU|0)}
+ if(!O.split){
+ a.push({id:'sideL',name:'بدنه چپ',role:'body',sx:'T',sy:UD?'H-2*T':'H',sz:'D',px:'0',py:UD?'T':'0',pz:'0',e:[1,0,0,0]});
+ a.push({id:'sideR',name:'بدنه راست',role:'body',sx:'T',sy:UD?'H-2*T':'H',sz:'D',px:'W-T',py:UD?'T':'0',pz:'0',e:[1,0,0,0]});
+ a.push({id:'bot',name:'کف',role:'body',sx:wx,sy:'T',sz:'D',px:wp,py:'0',pz:'0',e:[1,0,0,0]});
+ a.push({id:'top',name:'سقف',role:'body',sx:wx,sy:'T',sz:'D',px:wp,py:'H-T',pz:'0',e:[1,0,0,0]});
+ a.push({id:'radB',name:'قید پایین',role:'rail',sx:'W-2*T',sy:'80',sz:'T',px:'T',py:'T',pz:'0',e:[0,0,0,0]});
+ a.push({id:'radT',name:'قید بالا',role:'rail',sx:'W-2*T',sy:'80',sz:'T',px:'T',py:'H-T-80',pz:'0',e:[0,0,0,0]});
+ if(back=='stapl')a.push({id:'back',name:'پشت (منگنه)',role:'back',sx:'W',sy:'H',sz:'3',px:'0',py:'0',pz:'-3',e:[0,0,0,0]});
+ else if(back=='groove')a.push({id:'back',name:'پشت (شیاری)',role:'back',sx:'W-16',sy:'H-16',sz:'3',px:'8',py:'8',pz:'T',e:[0,0,0,0]});
+ if(hasDoors&&O.lip&&O.dir=='h'&&!O.split){const yc='(H-30)/2';
+  a.push({id:'uch',name:'کانال دستگیره (ارتفاع ۳۰، عمق ۵۰)',role:'rail',sx:'W-2*T',sy:'30',sz:'T',px:'T',py:yc,pz:'D-50-T',e:[0,0,0,0],raw:1});
+  for(const k of['L','R']){const x=k=='L'?'0':'W-T';const sd=a.find(q=>q.id=='side'+k);
+   a.push({id:'sHa'+k,name:'',role:'body',sx:'T',sy:yc,sz:'D',px:x,py:'0',pz:'0',e:[0,0,0,0],vis:1});
+   a.push({id:'sHb'+k,name:'',role:'body',sx:'T',sy:'H-'+yc+'-30',sz:'D',px:x,py:yc+'+30',pz:'0',e:[0,0,0,0],vis:1});
+   a.push({id:'sHc'+k,name:'',role:'body',sx:'T',sy:'30',sz:'D-50',px:x,py:yc,pz:'0',e:[0,0,0,0],vis:1})}}
+ if(DM){
+  if(F>=1)a.push({id:'dblS',name:'دوبل طبقه وسط (۵سانتی)',role:'rail',sx:'W-2*T',sy:'T',sz:'50',px:'T',py:'T+(H-2*T)/2-T/2-T',pz:'D-P-50',e:[0,0,0,0]})}
+ if(DM){const m=a.find(q=>q.id=='fl'+Math.floor((F-1)/2));if(m)m.dbl=1}
+ const LM=O.lip?(O.lipMM??20):0;return a.concat(doors('door','درب ',O.lip?'-'+LM:0,O.lip?'H+'+LM:'H','D',O.dir,O.door))}
+ // دو قسمتی
+ const M='Math.max(DU,DL)';
+ for(const [k,x] of [['L','0'],['R','W-T']]){
+  a.push({id:'sLow'+k,name:'بدنه پایین '+(k=='L'?'چپ':'راست'),role:'body',sx:'T',sy:UD?'HS-2*T':'HS',sz:'DL',px:x,py:UD?'T':'0',pz:'0',e:[1,0,0,0]});
+  a.push({id:'sUp'+k,name:'بدنه بالا '+(k=='L'?'چپ':'راست'),role:'body',sx:'T',sy:UD?'H-HS-2*T':'H-HS',sz:'DU',px:x,py:UD?'HS+T':'HS',pz:'0',e:[1,0,0,0]})}
+ a.push({id:'botL',name:'کف پایین',role:'body',sx:wx,sy:'T',sz:'DL',px:wp,py:'0',pz:'0',e:[1,0,0,0]});
+ a.push({id:'topL',name:'سقف پایین',role:'body',sx:wx,sy:'T',sz:'DL',px:wp,py:'HS-T',pz:'0',e:[1,0,0,0]});
+ a.push({id:'botU',name:'کف بالا',role:'body',sx:wx,sy:'T',sz:'DU',px:wp,py:'HS',pz:'0',e:[1,0,0,0]});
+ a.push({id:'topU',name:'سقف بالا',role:'body',sx:wx,sy:'T',sz:'DU',px:wp,py:'H-T',pz:'0',e:[1,0,0,0]});
+ a.push({id:'radLB',name:'قید پایین پایین',role:'rail',sx:'W-2*T',sy:'80',sz:'T',px:'T',py:'T',pz:'0',e:[0,0,0,0]});
+ a.push({id:'radLT',name:'قید بالا پایین',role:'rail',sx:'W-2*T',sy:'80',sz:'T',px:'T',py:'HS-T-80',pz:'0',e:[0,0,0,0]});
+ a.push({id:'radUB',name:'قید پایین بالا',role:'rail',sx:'W-2*T',sy:'80',sz:'T',px:'T',py:'HS',pz:'0',e:[0,0,0,0]});
+ a.push({id:'radUT',name:'قید بالا بالا',role:'rail',sx:'W-2*T',sy:'80',sz:'T',px:'T',py:'H-T-80',pz:'0',e:[0,0,0,0]});
+ if(back=='stapl'){a.push({id:'backL',name:'پشت پایین',role:'back',sx:'W',sy:'HS',sz:'3',px:'0',py:'0',pz:'-3',e:[0,0,0,0]});a.push({id:'backU',name:'پشت بالا',role:'back',sx:'W',sy:'H-HS',sz:'3',px:'0',py:'HS',pz:'-3',e:[0,0,0,0]})}
+ else if(back=='groove'){a.push({id:'backL',name:'پشت پایین (شیاری)',role:'back',sx:'W-16',sy:'HS-16',sz:'3',px:'8',py:'8',pz:'T',e:[0,0,0,0]});a.push({id:'backU',name:'پشت بالا (شیاری)',role:'back',sx:'W-16',sy:'H-HS-16',sz:'3',px:'8',py:'HS+8',pz:'T',e:[0,0,0,0]})}
+ const LP='0',G='0';return a.concat(doors('doorL','درب پایین ',"-"+LP,'(HS+'+LP+'-'+G+'/2)','DL',O.dir,O.door),doors('doorU','درب بالا ',"HS+"+G+'/2','(H-HS-'+G+'/2)','DU',O.dirU,O.doorU))}
+function groupOf(p){if(/^side|^sLow[LR]$|^sUp[LR]$|^sH[abc]/.test(p.id))return 'sides';if(/^bot/.test(p.id))return 'bottom';if(/^top/.test(p.id))return 'top';if(/^rad/.test(p.id))return 'rails';if(p.id==='dblS')return 'shelf';return p.role}
+function parts(){const fronts=(O.fronts||[]).flatMap((f,i)=>f&&['w','h','t','y'].every(k=>Number.isFinite(f[k])&&(k==='y'?f[k]>=0:f[k]>0))?[{id:'drawer'+i,role:'drawer',name:'نمای کشو '+(i+1),sx:String(f.w),sy:String(f.h),sz:String(f.t),px:'(W-'+f.w+')/2',py:String(f.y),pz:'D',e:[0,0,0,0]}]:[]);return gen().concat(fronts).filter(p=>!(O.off||[]).includes(groupOf(p))&&!(O.removed||[]).includes(p.id)).map(p=>Object.assign(p,ov[p.id]||{})).filter(p=>!p.del).concat(extra)}
+function setDim(id,k,v){v=parseFloat(v);if(!(v>0))return table();push();const p=parts().find(q=>q.id==id),g=geo(p),e=p.e||[0,0,0,0];const a=[['sx',g.dx],['sy',g.dy],['sz',g.dz]].sort((a,b)=>b[1]-a[1]);const i=k=='L'?0:k=='W'?1:2;const add=k=='L'?V.P*(e[2]+e[3]):k=='W'?V.P*(e[0]+e[1]):0;setF(p,a[i][0],String(Math.round((v+add)*10)/10))}
+function delRow(id){push();if(extra.some(q=>q.id==id))extra=extra.filter(q=>q.id!=id);else{if(O.template)O.removed=[...new Set([...(O.removed||[]),id])];ov[id]=ov[id]||{};ov[id].del=1}if(sel==id)sel=null;if(O.template)unitPanel();table();draw();card()}
+function geo(p){return{x:ev(p.px),y:ev(p.py),z:ev(p.pz),dx:ev(p.sx),dy:ev(p.sy),dz:ev(p.sz)}}
+function cut(p){const g=geo(p),d=[g.dx,g.dy,g.dz].sort((a,b)=>b-a);const e=p.e||[0,0,0,0];
+ const f=p.raw?0:1;const L=d[0]-f*V.P*(e[2]+e[3]),Wd=d[1]-f*V.P*(e[0]+e[1]);return{L:Math.round(L*10)/10,W:Math.round(Wd*10)/10,T:d[2],e}}
+function push(){hist.push(JSON.stringify({V,O,ov,extra,name:$('mname').value,curFam,sel,actSec}));if(hist.length>50)hist.shift()}
+function undo(){if(!hist.length)return;const s=JSON.parse(hist.pop());V=s.V;O=s.O;ov=s.ov;extra=s.extra;$('mname').value=s.name;curFam=s.curFam;sel=s.sel;actSec=s.actSec;sync();draw()}
+function sync(){unitPanel();$('vLipMM').value=O.lipMM??20;for(const k of ['L','U'])$('g'+k).classList.toggle('act',O.split&&actSec===k);for(const k of'HWDT')$('v'+k).value=V[k];$('vP').value=V.P;$('oBack').value=O.back;$('oAsm').value=O.asm;$('oDoor').value=O.door;for(const k of['HS','DU','DL'])$('v'+k).value=V[k];$('oSplit').value=O.split;$('oDir').value=O.dir;$('oDoorU').value=O.doorU;$('oDirU').value=O.dirU;$('oLip').value=O.lip||0;$('vF').value=O.split?(O.flL|0)+(O.flU|0):(O.fl||0);$('vF').readOnly=!!O.split;$('vFL').value=O.flL|0;$('vFU').value=O.flU|0;$('spl').style.display=O.split?'block':'none';$('bShS').style.display=O.split?'flex':'none';table();card()}
+for(const k of'HWDT')$('v'+k).onchange=e=>{push();V[k]=+e.target.value;table();draw()};
+$('vP').onchange=e=>{push();V.P=+e.target.value;table();draw()};
+$('oBack').onchange=e=>{push();O.back=e.target.value;ov.back=undefined;table();draw();famSwitch()};
+$('oAsm').onchange=e=>{push();O.asm=e.target.value;['sideL','sideR','bot','top'].forEach(i=>ov[i]=undefined);table();draw()};
+for(const k of['HS','DU','DL'])$('v'+k).onchange=e=>{push();V[k]=+e.target.value;table();draw()};
+$('oSplit').onchange=e=>{push();O.split=+e.target.value;if(O.split&&O.flL===undefined){O.flL=O.fl?1:0;O.flU=O.fl?1:0}sync();$('spl').style.display=O.split?'block':'none';$('bShS').style.display=O.split?'flex':'none';ov={};sel=null;table();draw();card()};
+$('oDir').onchange=e=>{push();O.dir=e.target.value;if(O.door&&!O.off?.includes('door')&&O.dir=='h'&&!O.split&&!O.fl){O.fl=1;$('vF').value=1}ov={};table();draw()};
+$('oDirU').onchange=e=>{push();O.dirU=e.target.value;ov={};table();draw()};
+$('oDoorU').onchange=e=>{push();O.doorU=+e.target.value;table();draw()};
+$('oDoor').onchange=e=>{push();O.door=+e.target.value;table();draw()};
+$('vFL').onchange=e=>{push();O.flL=Math.max(0,Math.min(10,Math.round(+e.target.value)||0));sync();ov={};table();draw();card()};
+$('vFU').onchange=e=>{push();O.flU=Math.max(0,Math.min(10,Math.round(+e.target.value)||0));sync();ov={};table();draw();card()};
+$('vF').onchange=e=>{if(O.split)return sync();push();O.fl=Math.max(0,Math.min(10,Math.round(+e.target.value)||0));ov={};table();draw();card()};
+$('vLipMM').value=O.lipMM??20;$('vLipMM').onchange=e=>{push();O.lipMM=Math.max(0,+e.target.value||0);table();draw();card()};
+$('oLip').onchange=e=>{push();O.lip=+e.target.value;ov={};sel=null;table();draw();card();famSwitch()};
+function addShelf(sec){if(sec=='L'||sec=='U'){push();const k=sec=='L'?'flL':'flU';O[k]=Math.min(10,(O[k]|0)+1);ov={};sync();draw();return}push();const id=(sec=='L'?'sLowSh':sec=='U'?'sUpSh':'s')+Date.now();const sp=sec=='L'||sec=='U';extra.push({id,name:sec=='L'?'طبقه پایین':sec=='U'?'طبقه بالا':'طبقه',role:'shelf',sx:'W-2*T',sy:'T',sz:sec=='L'?'DL-30':sec=='U'?'DU-30':'D-30',px:'T',py:sec=='L'?'HS/2-T/2':sec=='U'?'(H+HS)/2-T/2':'H/2',pz:'0',e:[1,0,0,0],snap:1});sel=id;table();draw();card()}
+function oriOf(p){const g=geo(p),d=[g.dx,g.dy,g.dz],m=Math.min(...d);return d.indexOf(m)==1?'h':d.indexOf(m)==0?'x':'z'}
+function reOri(p,o){const s=[p.sx,p.sy,p.sz],g=geo(p),d=[g.dx,g.dy,g.dz],ti=d.indexOf(Math.min(...d)),t=s[ti],rest=s.filter((_,j)=>j!=ti);const ai={x:0,h:1,z:2}[o];const n=[];let r=0;for(let j=0;j<3;j++)n.push(j==ai?t:rest[r++]);return{sx:n[0],sy:n[1],sz:n[2]}}
+function setOri(id,o){push();const p=parts().find(q=>q.id==id);if(!p)return;const n=reOri(p,o);if(extra.includes(p))Object.assign(p,n);else{ov[p.id]=ov[p.id]||{};Object.assign(ov[p.id],n)}table();draw();card()}
+function clearAll(){if(!confirm('همه‌ی قطعات حذف شوند و از صفر شروع کنید؟'))return;push();for(const p of parts()){ov[p.id]=ov[p.id]||{};if(O.template)(O.removed||=[]).push(p.id);ov[p.id].del=1}extra=[];sel=null;table();draw();card()}
+const CAT=[['کف / سقف','W-2*T','T','D','body',[1,0,0,0]],['بدنه (کنار)','T','H','D','body',[1,0,0,0]],['طبقه','W-2*T','T','D-30','shelf',[1,0,0,0]],['جداکننده عمودی','T','H-2*T','D-30','divider',[1,0,0,0]],['پشت','W','H','3','body',[0,0,0,0]],['قید','W-2*T','T','80','body',[1,0,0,0]],['درب','W-3','H-3','16','door',[1,1,1,1]]];
+let PAL=[];
+function palToggle(){const b=$('palList');if(b.style.display!='none'){b.style.display='none';return}
+ PAL=CAT.map(c=>({name:c[0],sx:c[1],sy:c[2],sz:c[3],role:c[4],e:c[5]}));const seen={};PAL.forEach(c=>seen[c.name]=1);
+ for(const q of parts()){if(q.vis||q.nd||seen[q.name])continue;seen[q.name]=1;PAL.push({name:q.name,sx:q.sx,sy:q.sy,sz:q.sz,role:q.role,e:q.e||[0,0,0,0]})}
+ b.innerHTML=PAL.map((q,i)=>'<div class="lib"><span>'+q.name+'</span><span><button onclick="palAdd('+i+',\'h\')">افقی</button><button onclick="palAdd('+i+',\'x\')">عمودی</button></span></div>').join('')+'<div class="lib"><span>+ قطعه سفارشی</span><button onclick="palCustom()">ساخت</button></div>';b.style.display='block'}
+function palPut(c,o){push();const nid='x'+Date.now();const q={id:nid,name:c.name,role:c.role||'body',sx:c.sx,sy:c.sy,sz:c.sz,px:'0',py:'0',pz:'0',e:(c.e||[0,0,0,0]).slice(),snap:1};if(o)Object.assign(q,reOri(q,o));extra.push(q);$('palList').style.display='none';sel=nid;table();draw();card()}
+function palAdd(i,o){palPut(PAL[i],o)}
+function palCustom(){const n=prompt('اسم قطعه','قطعه سفارشی');if(!n)return;const L=prompt('طول (mm)','500'),W=prompt('عرض (mm)','300'),T=prompt('ضخامت (mm)','16');if(!(+L>0&&+W>0&&+T>0)){msg('اعداد نامعتبر');return}palPut({name:n,sx:L,sy:T,sz:W,role:'body',e:[1,0,0,0]},'h')}
+function addVDiv(){push();const id='d'+Date.now();extra.push({id,name:'جداکننده عمودی',role:'divider',sx:'T',sy:'H-2*T',sz:'D-30',px:'W/2',py:'T',pz:'0',e:[1,0,0,0]});sel=id;table();draw();card()}
+function ax(a){axis=a;for(const k of'xyz')$('a'+k.toUpperCase()).className=k==a?'on':'g'}
+function snapUI(){$('snB').className=snap?'on':'g';$('snB').textContent='چسبیدن: '+(snap?'روشن':'خاموش')}
+let AL=+(localStorage.getItem('mb_al')||100),RS=+(localStorage.getItem('mb_rs')||100);function DPR(){return(window.devicePixelRatio||1)*RS/100}
+function viewSet(){AL=+$('vAl').value;RS=+$('vRs').value;localStorage.setItem('mb_al',AL);localStorage.setItem('mb_rs',RS);draw()}
+function togSnap(){snap=!snap;localStorage.setItem('mb_snap',snap?'1':'0');$('snB').className=snap?'on':'g';$('snB').textContent='چسبیدن: '+(snap?'روشن':'خاموش')}
+function view(m){if(m=='i'){yaw=-0.6;pit=0.45}if(m=='f'){yaw=0;pit=0}if(m=='t'){yaw=0;pit=1.55}draw()}
+// projection
+function pr(x,y,z){x-=V.W/2;y-=V.H/2;z-=V.D/2;const c=Math.cos(yaw),s=Math.sin(yaw);let X=x*c+z*s,Z=-x*s+z*c;const c2=Math.cos(pit),s2=Math.sin(pit);let Y=y*c2-Z*s2,Z2=y*s2+Z*c2;return[cv.width/2+X*zoom*DPR(),cv.height/2-Y*zoom*DPR(),Z2]}
+const FACES=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+const SEC={L:{nm:'قسمت پایین (آبی)',c:'#93c5fd',s:'#1d4ed8',b:'#1d4ed8'},U:{nm:'قسمت بالا (سبز)',c:'#86efac',s:'#15803d',b:'#15803d'}};
+let actSec=null;function grpPick(s){actSec=actSec==s?null:s;for(const k of['L','U']){const g=$('g'+k);g.classList.toggle('act',actSec==k)}draw()}
+function secOf(p){if(!O||!O.split||!p)return null;const s=String(p.id);if(/^(sLow|botL|topL|bot|doorL|backL|radL)$|^(sLow|doorL|backL|radL)/.test(s))return 'L';if(/^(sUp|botU|topU|top|doorU|backU|radU)/.test(s))return 'U';return null}
+const OP={};
+function doorInfo(p){const u=p.id.startsWith('doorU');const i=+p.id.match(/(\d+)$/)[1];return{u,n:u?O.doorU:O.door,dir:u?O.dirU:O.dir,i}}
+function doorCorners(p,g){const {n,dir,i}=doorInfo(p);const base=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]].map(q=>[g.x+q[0]*g.dx,g.y+q[1]*g.dy,g.z+q[2]*g.dz]);
+ if(!OP[p.id])return base;const a=110*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ if(dir=='v'){const right=n>1&&i>=n/2,px=right?g.x+g.dx:g.x,sg=right?-1:1;
+  return base.map(([x,y,z])=>{const dx=x-px,dz=z-g.z;return[px+dx*c,y,g.z+sg*dx*s+dz*c]})}
+ const sg=1,py=g.y+g.dy;return base.map(([x,y,z])=>{const dy=sg*(y-py),dz=z-g.z;return[x,py+dz*s+dy*c,g.z+dz*c-dy*s]})}
+function hingePts(p,g){const {dir}=doorInfo(p),o=[];
+ if(dir=='v'){const right=doorInfo(p).n>1&&doorInfo(p).i>=doorInfo(p).n/2,px=right?g.x+g.dx:g.x;for(const f of[.12,.88])o.push([px,g.y+g.dy*f,g.z])}
+ else{const py=g.y+g.dy;for(const f of[.12,.88])o.push([g.x+g.dx*f,py,g.z])}return o}
+function dblVirt(){const out=[],ax=['x','y','z'],all=parts().filter(q=>!q.vis&&!q.nd&&q.role!='door'&&q.role!='dbl'&&q.id!='dblS').map(q=>{const g=geo(q);return{x:g.x,y:g.y,z:g.z,dx:g.dx,dy:g.dy,dz:g.dz}});
+ for(const p of parts()){const d=(O.dd||{})[p.id];if(!d||p.nd||p.vis||p.role=='door')continue;const e=p.e||[0,0,0,0];const g=geo(p);if([g.x,g.y,g.z,g.dx,g.dy,g.dz].some(isNaN))continue;
+  const P={x:g.x,y:g.y,z:g.z},S={x:g.dx,y:g.dy,z:g.dz};
+  const th=ax.slice().sort((a,b)=>S[a]-S[b])[0];if(th=='z')continue;
+  const E=th=='x'?'y':'x',cen=(th=='x'?V.W:V.H)/2,mid=P[th]+S[th]/2;
+  const dir=th=='x'?(mid<cen?1:-1):(mid>=cen?-1:1);
+  const t=S[th],pth=dir>0?P[th]+t:P[th]-t;
+  const zlo=P.z+S.z-50;
+  let lo=P[E],hi=P[E]+S[E];
+  for(const q of all){if(q.x==g.x&&q.y==g.y&&q.z==g.z&&q.dx==g.dx&&q.dy==g.dy)continue;
+   const ov=(a,al,b,bl)=>a<b+bl-.01&&b<a+al-.01;
+   if(!ov(pth,t,q[th],q['d'+th])||!ov(zlo,50,q.z,q.dz))continue;
+   if(!ov(lo,hi-lo,q[E],q['d'+E]))continue;
+   const qm=q[E]+q['d'+E]/2;if(qm<(lo+hi)/2)lo=Math.max(lo,q[E]+q['d'+E]);else hi=Math.min(hi,q[E])}
+  for(const k of ['L','W']){const ea=k=='L'?[e[0],e[1]]:[e[2],e[3]];if(!d[k]||!(ea[0]+ea[1]))continue;
+   const sz={z:50},ps={z:zlo};sz[th]=t;ps[th]=pth;sz[E]=hi-lo;ps[E]=lo;
+   out.push({id:p.id+'_dbl'+k,name:'دوبل '+p.name,role:'dbl',_len:hi-lo,sx:''+sz.x,sy:''+sz.y,sz:''+sz.z,px:''+ps.x,py:''+ps.y,pz:''+ps.z,e:[0,0,0,0]})}}
+ return out}
+const isBody=p=>p.role=='body'&&(p.name.includes('بدنه')||/^sH/.test(p.id));
+function pcs(p,g){const n=ov[p.id]&&ov[p.id].notch;if(!n||p.role=='door')return[g];
+ const y0=Math.max(n.y,g.y),y1=Math.min(n.y+n.h,g.y+g.dy);if(y1-y0<=0)return[g];
+ const o=[];const B=(y,h,dz,ns)=>{if(h>0.01)o.push(Object.assign({},g,{y,dy:h,dz,ns}))};
+ B(g.y,y0-g.y,g.dz,1);B(y1,g.y+g.dy-y1,g.dz,1);B(y0,y1-y0,Math.max(0,g.dz-n.d),1);o.forEach(q=>{if(q.dz!=g.dz)q.dk=1});return o}
+function ntSet(){const p=parts().find(q=>q.id==sel);if(!p||!isBody(p))return alert('فقط روی بدنه (چپ یا راست) برش می‌خورد. یک بدنه را انتخاب کنید');
+ ov[sel]=ov[sel]||{};ov[sel].notch={y:+$('nY').value,h:+$('nH').value,d:+$('nD').value};draw()}
+function ntClr(){if(sel&&ov[sel]){delete ov[sel].notch;draw()}}
+function saveCut(){const st={app:'model_builder_v34',V,O,ov,extra,view:{yaw,pit,zoom}};
+ const n=(V.name||'cabinet')+'_notch_'+Date.now();
+ const dl=(u,f)=>{const a=document.createElement('a');a.href=u;a.download=f;a.click()};
+ cv.toBlob(b=>{dl(URL.createObjectURL(b),n+'.png');
+  dl(URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'})),n+'.json')})}
+function draw(){cv.width=cv.clientWidth*DPR();cv.height=cv.clientHeight*DPR();cx.clearRect(0,0,cv.width,cv.height);faces=[];let redL=[];
+ const cols={body:'#c8a878',rail:'#b08c5a',back:'#9a8466',door:'#7d9bb8',shelf:'#d9b98a',divider:'#c8a878',dbl:'#e8a03c'};
+ for(const p of parts().concat(dblVirt())){const g0=geo(p);if(p.nd||p.vis||isNaN(g0.dx+g0.dy+g0.dz+g0.x+g0.y+g0.z))continue;for(const g of pcs(p,g0)){
+  const v=(p.role=='door'?doorCorners(p,g):[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]].map(a=>[g.x+a[0]*g.dx,g.y+a[1]*g.dy,g.z+a[2]*g.dz])).map(a=>pr(a[0],a[1],a[2]));
+  if((p.e&&p.e.some(x=>x)&&!p.ex)||p.pvcF)redL.push({v,p,g});
+  for(const f of FACES){const q=f.map(i=>v[i]);const z=q.reduce((s,a)=>s+a[2],0)/4;faces.push({q,z,id:p.id,role:p.role,sec:secOf(p),ns:g.ns,dk:g.dk})}}}
+ faces.sort((a,b)=>b.z-a.z);
+ for(const f of faces){cx.beginPath();f.q.forEach((a,i)=>i?cx.lineTo(a[0],a[1]):cx.moveTo(a[0],a[1]));cx.closePath();
+  const dd=AL/100;cx.globalAlpha=(actSec&&f.sec&&f.sec!=actSec)?0.25*AL/100:AL/100;cx.fillStyle=(f.sec?((f.id==sel||f.sec==actSec)?SEC[f.sec].s:SEC[f.sec].c):(f.id==sel?'#3b82f6':cols[f.role]||'#bbb'));cx.fill();cx.globalAlpha=1;if(!f.ns){cx.strokeStyle='#222';cx.stroke()}}
+ for(const p of parts()){if(p.role!='door'||p.vis||p.nd)continue;const g=geo(p);if(isNaN(g.dx+g.dy+g.dz+g.x+g.y+g.z))continue;
+  for(const h of hingePts(p,g)){const q=pr(h[0],h[1],h[2]);cx.beginPath();cx.arc(q[0],q[1],4*DPR(),0,7);cx.fillStyle='#111';cx.fill();cx.strokeStyle='#eee';cx.stroke()}}
+ const EX=[[[0,1],[3,2],[4,5],[7,6]],[[0,3],[1,2],[5,6],[4,7]],[[0,4],[1,5],[2,6],[3,7]]];
+ /* نوار قرمز PVC حذف شد */
+ cx.lineWidth=1;cx.strokeStyle='#222';
+ const g=O&&sel&&parts().find(p=>p.id==sel);if(g){cx.fillStyle='#fff';cx.font='14px Tahoma'}}
+function inPoly(q,x,y){let c=false;for(let i=0,j=3;i<4;j=i++)if((q[i][1]>y)!=(q[j][1]>y)&&x<(q[j][0]-q[i][0])*(y-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c;return c}
+function pick(x,y){for(let i=faces.length-1;i>=0;i--)if(inPoly(faces[i].q,x,y))return faces[i].id;return null}
+let drag=null;let mvOn=false;
+function togMv(){mvOn=!mvOn;const b=$('mvB');b.className=mvOn?'on':'g';b.textContent=mvOn?'ماژول XYZ: روشن (درب باز نمی‌شود)':'ماژول XYZ: خاموش (درب با کلیک باز می‌شود)'}
+cv.onmousedown=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*DPR(),y=(e.clientY-r.top)*DPR();const id=pick(x,y);
+ if(id){sel=id;const dp=parts().find(q=>q.id==id);push();if(dp&&dp.role=='door'&&!mvOn)OP[id]=!OP[id];drag={m:'move',x:e.clientX,y:e.clientY,id};card();table();draw()}else{sel=null;drag={m:'rot',x:e.clientX,y:e.clientY};card();table();draw()}};
+window.onmouseup=()=>{drag=null};
+window.onmousemove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+ if(drag.m=='rot'){yaw+=dx*.01;pit=Math.max(-1.55,Math.min(1.55,pit+dy*.01));draw();return}
+ const p=parts().find(q=>q.id==drag.id);if(!p)return;const g=geo(p);
+ const o=pr(g.x,g.y,g.z),u=axis=='x'?pr(g.x+100,g.y,g.z):axis=='y'?pr(g.x,g.y+100,g.z):pr(g.x,g.y,g.z+100);
+ const sx=u[0]-o[0],sy=u[1]-o[1],l2=sx*sx+sy*sy;if(l2<1)return;
+ const mm=(dx*DPR()*sx+dy*DPR()*sy)/l2*100;
+ let cur=axis=='x'?g.x:axis=='y'?g.y:g.z;setPos(p,axis,cur+mm)};
+cv.onwheel=e=>{e.preventDefault();zoom*=e.deltaY<0?1.1:.9;draw()};
+function setPos(p,a,val){val=Math.round(val);
+ if(snap){const g=geo(p),sz=a=='x'?g.dx:a=='y'?g.dy:g.dz;const T=[0,a=='x'?V.W:a=='y'?V.H:V.D];
+  for(const q of parts()){if(q.id==p.id)continue;const h=geo(q);const lo=a=='x'?h.x:a=='y'?h.y:h.z,hi=lo+(a=='x'?h.dx:a=='y'?h.dy:h.dz);T.push(lo,hi)}
+  let bd=1e9,bv=val;for(const t of T){for(const c of [t,t-sz]){const d=Math.abs(val-c);if(d<12&&d<bd){bd=d;bv=c}}}val=bv}
+ setF(p,'p'+a,String(val))}
+document.addEventListener('keydown',e=>{
+ const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.tagName=='SELECT'||t.isContentEditable))return;
+ if(!sel)return;const p=parts().find(q=>q.id==sel);if(!p)return;
+ if((e.key=='o'||e.key=='O')&&p.role=='door'){push();OP[sel]=!OP[sel];draw();return}
+ const map={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',1],ArrowDown:['y',-1],PageUp:['z',1],PageDown:['z',-1]};
+ const m=map[e.key];if(!m)return;e.preventDefault();
+ const st=e.shiftKey?10:1;const g=geo(p);const cur=m[0]=='x'?g.x:m[0]=='y'?g.y:g.z;
+ push();setF(p,'p'+m[0],String(Math.round(cur+m[1]*st)));draw();
+});
+function setDD(id,k,v){push();O.dd=O.dd||{};O.dd[id]=O.dd[id]||{};O.dd[id][k]=v?1:0;table()}
+function setGK(id,k,v){push();O.gi=O.gi||{};O.gi[id+'|'+k]=v.trim();table()}
+function setGI(id,v){push();O.gi=O.gi||{};O.gi[id]=v.trim();table()}
+function setF(p,f,v){if(extra.includes(p))p[f]=v;else{ov[p.id]=ov[p.id]||{};ov[p.id][f]=v}table();draw();card()}
+
+function card(){const c=$('card');const p=sel&&parts().find(q=>q.id==sel);if(!p){c.style.display='none';return}
+ const i=parts().indexOf(p),k=cut(p);const g=geo(p);
+ const E=['لبه بلند ۱','لبه بلند ۲','لبه کوتاه ۱','لبه کوتاه ۲'];
+ const sc=secOf(p);c.style.borderColor=sc?SEC[sc].s:'#3b82f6';c.innerHTML=(sc?`<div style="background:${SEC[sc].c};color:#111;padding:3px 6px;border-radius:4px;margin-bottom:4px;font-weight:bold">${SEC[sc].nm}</div>`:'')+`<b>ردیف ${i+1}</b> <button class="r" style="float:left" onclick="delP()">حذف</button>
+ <div class="row"><label>اسم</label><input type="text" value="${p.name}" onchange="ed('name',this.value)"></div>
+ <div class="row"><label>طول (X)</label><input type="text" value="${p.sx}" onchange="ed('sx',this.value)"></div>
+ <div class="row"><label>ارتفاع (Y)</label><input type="text" value="${p.sy}" onchange="ed('sy',this.value)"></div>
+ <div class="row"><label>عمق (Z)</label><input type="text" value="${p.sz}" onchange="ed('sz',this.value)"></div>
+ <div class="row"><label>موقعیت X</label><input type="text" value="${p.px}" onchange="ed('px',this.value)"></div>
+ <div class="row"><label>موقعیت Y</label><input type="text" value="${p.py}" onchange="ed('py',this.value)"></div>
+ <div class="row"><label>موقعیت Z</label><input type="text" value="${p.pz}" onchange="ed('pz',this.value)"></div>
+ <div style="color:#9cc">اندازه: ${g.dx}×${g.dy}×${g.dz} | برش: ${k.L}×${k.W} (ضخامت ${k.T})</div>
+ <div>نوار لبه:${E.map((n,j)=>`<label style="margin-left:6px"><input type="checkbox" ${(p.e||[])[j]?'checked':''} onchange="edE(${j},this.checked)">${n}</label>`).join('')}</div>
+ <div style="color:#888;font-size:11px">فرمول‌ها می‌توانند H,W,D,T,n,P داشته باشند. عدد ساده هم قبول است.</div>`+ruleText(p);
+ c.style.display='block';c.style.top='60px';c.style.right='10px'}
+function hingeN(cm){return cm<=100?2:cm<=180?3:4}
+function ruleText(p){const id=p.id.replace(/\d+$/,'');const UD=O.asm=='UD',GR=O.back=='groove',ST=O.back=='stapl';let t='';if(/^side/.test(id))t=UD?'بدنه ارتفاع H−2T (کف/سقف روی بدنه)':'بدنه ارتفاع H (پیچ از بغل)';else if(id=='bot'||id=='top'||id=='botL'||id=='topL'||id=='botU'||id=='topU')t=UD?'کف/سقف عرض W (پیچ از بالا/پایین)':'کف/سقف عرض W−2T (بین دو بدنه)';else if(id=='back')t=ST?'پشت منگنه W×H در z=−3 (بیرون بدنه؛ ⚠️تأیید نشده)':GR?'پشت شیاری (W−16)×(H−16) در z=16، شیار ۱۶mm سپس ۳mm':'';else if(/^fl/.test(id))t=GR?'طبقه عمق D−30−19 (شیار)؛ z شروع 19 (⚠️تأیید نشده)':'طبقه عمق D−30 (منگنه)؛ y توزیع مساوی';else if(/^rad/.test(id))t='قید ارتفاع 80mm ثابت (⚠️تأیید نشده)';else if(/^door/.test(id)){const g=geo(p),hc=g.dy/10;t=(O.dir=='h'?'درب افقی لولا بالا، باز شدن ۱۱۰° (⚠️تأیید نشده)':'درب عمودی')+'؛ ارتفاع '+hc+' سانت، لولا: '+hingeN(hc)+' عدد'}else if(id=='uch')t='کانال دستگیره ۵cm در عمق D−30−T';else if(id=='dblS')t='دوبل طبقه وسط ۵cm در حالت درب افقی';if(!t)return '';return `<div style="margin-top:8px;padding:6px;background:#0a0f14;border:1px solid #555;border-radius:3px;font-size:11px"><b style="color:#9cc">قاعده:</b> ${t}<div style="margin-top:4px"><button class="g" style="font-size:10px;padding:2px 6px" onclick="copyRule()">📋 کپی (متن+فرمول)</button> <button class="g" style="font-size:10px;padding:2px 6px" onclick="copyRuleJ()">📋 JSON</button></div></div>`}
+function copyRule(){const p=parts().find(q=>q.id==sel);if(!p)return;const g=geo(p),k=cut(p);const rt=ruleText(p).replace(/<[^>]*>/g,'').replace(/📋.*$/,'').trim();const s=`قطعه: ${p.name} (${p.id})\nابعاد فرمولی: ${p.sx} × ${p.sy} × ${p.sz}\nمکان: (${p.px}, ${p.py}, ${p.pz})\nابعاد عددی: ${g.dx}×${g.dy}×${g.dz}\nبرش: ${k.L}×${k.W} ضخامت ${k.T}\nلبه PVC: ${(p.e||[0,0,0,0]).join(',')}\n${rt}`;navigator.clipboard.writeText(s).then(()=>msg('✓ کپی شد')).catch(()=>msg('خطا در کپی'))}
+function copyRuleJ(){const p=parts().find(q=>q.id==sel);if(!p)return;const g=geo(p),k=cut(p);const j={id:p.id,name:p.name,formula:{sx:p.sx,sy:p.sy,sz:p.sz,px:p.px,py:p.py,pz:p.pz},geometry:g,cut:k,edge:p.e||[0,0,0,0],rule:ruleText(p).replace(/<[^>]*>/g,'').replace(/📋.*$/,'').trim()};navigator.clipboard.writeText(JSON.stringify(j,null,2)).then(()=>msg('✓ JSON کپی شد')).catch(()=>msg('خطا'))}
+function ed(f,v){push();const p=parts().find(q=>q.id==sel);setF(p,f,v)}
+function edE(j,v){push();const p=parts().find(q=>q.id==sel);const e=(p.e||[0,0,0,0]).slice();e[j]=v?1:0;setF(p,'e',e)}
+function delP(){delRow(sel)}
+function msg(t){$('msg').textContent=t}
+function sortP(list){const r=x=>{const s=secOf(x);return s=='U'?0:s=='L'?1:2};return list.map((p,j)=>[p,j]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(a=>a[0])}
+function edgeTxt(p,k){const e=k.e||[0,0,0,0];const t=[];if(e[0]||e[1])t.push('PVC بلند×'+(e[0]+e[1]));if(e[2]||e[3])t.push('PVC کوتاه×'+(e[2]+e[3]));if(O.back=='groove'&&p.role=='body')t.push('شیار پشت');return t.length?t.join(' | '):'-'}
+function table(){let h='<tr><th>#</th><th>نام</th><th>طول</th><th>عرض</th><th>ضخ</th><th>تعداد</th><th>جهت</th><th>شیار طول</th><th>شیار عرض</th><th>دوبل طول</th><th>دوبل عرض</th><th>نوار بلند</th><th>نوار کوتاه</th><th>متر نوار</th><th></th></tr>';let i=0,qt=0,nb=0,ns=0,mm=0,dm=0,dlb=0,dsb=0;
+ for(const p of sortP(parts().filter(q=>!q.vis))){i++;const k=cut(p),e=k.e||[0,0,0,0],lb=e[0]+e[1],sb=e[2]+e[3],gr=(O.back=='groove'&&p.role=='body')?'پشت':'-',dd=(O.dd||{})[p.id]||{},xL=dd.L&&lb?1:0,xW=dd.W&&sb?1:0,m=((xL?0:lb)*k.L+(xW?0:sb)*k.W)/1000,md=((xL?lb*k.L:0)+(xW?sb*k.W:0))/1000;qt++;if(md){dm+=md;dlb+=xL?lb:0;dsb+=xW?sb:0}if(p.dbl){dm+=m;dlb+=lb;dsb+=sb}else{nb+=xL?0:lb;ns+=xW?0:sb;mm+=m}
+ h+=`<tr class="${p.id==sel?'sel':''}" onclick="sel='${p.id}';table();draw();card()"><td>${i}</td><td>${secOf(p)?`<span style="display:inline-block;width:10px;height:10px;background:${SEC[secOf(p)].c};border:1px solid #222"></span> `:''}${p.name}</td><td><input class=ce type=number value=${k.L} onclick="event.stopPropagation()" onchange="setDim('${p.id}','L',this.value)"></td><td><input class=ce type=number value=${k.W} onclick="event.stopPropagation()" onchange="setDim('${p.id}','W',this.value)"></td><td><input class=ce type=number value=${k.T} onclick="event.stopPropagation()" onchange="setDim('${p.id}','T',this.value)"></td><td>1</td><td><select onclick="event.stopPropagation()" onchange="setOri('${p.id}',this.value)">${[['h','افقی'],['x','عمودی کنار'],['z','عمودی روبه‌رو']].map(a=>`<option value=${a[0]} ${oriOf(p)==a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></td><td>${O.back=='groove'&&p.role=='body'?`<input class=ce style="width:70px" placeholder="اطلاع" value="${(O.gi||{})[p.id+'|L']||''}" onclick="event.stopPropagation()" onchange="setGK('${p.id}','L',this.value)">`:'-'}</td><td>${O.back=='groove'&&p.role=='body'?`<input class=ce style="width:70px" placeholder="اطلاع" value="${(O.gi||{})[p.id+'|W']||''}" onclick="event.stopPropagation()" onchange="setGK('${p.id}','W',this.value)">`:'-'}</td><td>${lb?`<input type=checkbox ${xL?'checked':''} onclick="event.stopPropagation()" onchange="setDD('${p.id}','L',this.checked)">`:'-'}</td><td>${sb?`<input type=checkbox ${xW?'checked':''} onclick="event.stopPropagation()" onchange="setDD('${p.id}','W',this.checked)">`:'-'}</td><td>${lb||'-'}</td><td>${sb||'-'}</td><td>${m?m.toFixed(2):'-'}${p.dbl?' (دوبل)':''}${md?` + ${md.toFixed(2)} (دوبل)`:''}</td><td><span style="color:#f66;cursor:pointer" onclick="event.stopPropagation();delRow('${p.id}')">×</span></td></tr>`;
+  const DV=dblVirt();for(const [x,len0,kk] of [[xL,k.L,'L'],[xW,k.W,'W']])if(x){const vv=DV.find(z=>z.id==p.id+'_dbl'+kk),len=vv?Math.round(vv._len*10)/10:len0;qt++;h+=`<tr style="background:#2a3a2a"><td></td><td>↳ دوبل ${p.name} (کنار قطعه اصلی؛ جمعاً ${k.T*2}mm)</td><td>${len}</td><td>50</td><td>${k.T}</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td></td></tr>`}}
+ h+=`<tr style="background:#333;font-weight:bold"><td colspan=5>جمع</td><td>${qt}</td><td></td><td>${O.back=='groove'?parts().filter(q=>!q.vis&&q.role=='body').length:'-'}</td><td></td><td></td><td></td><td>${nb}</td><td>${ns}</td><td>${mm.toFixed(2)}</td><td></td></tr>`;
+ if(dm)h+=`<tr style="background:#2a3a2a;font-weight:bold"><td colspan=11>نوار دوبل (قطعات دوبل شده، جدا از بالا)</td><td>${dlb}</td><td>${dsb}</td><td>${dm.toFixed(2)}</td><td></td></tr>`;
+ $('tb').innerHTML=h;
+ const bad=parts().filter(p=>{const g=geo(p);return isNaN(g.dx+g.dy+g.dz)||g.dx<=0||g.dy<=0||g.dz<=0});msg(bad.length?'فرمول نامعتبر: '+bad.map(b=>b.name).join('، '):'')}
+// library
+function libGet(){return JSON.parse(localStorage.getItem('mb_lib_v1')||'[]')}
+function keyOf(o){return o.back+'|'+(o.split?'split':'simple')+'|'+(o.lip?'lip':'flat')}
+function keyName(k){const[a,m,b]=k.split('|');return (a=='none'?'بدون پشت':a=='groove'?'شیاری':'منگنه')+' + '+(m=='split'?'دو قسمتی':'ساده')+' + '+(b=='lip'?'لب مخفی':'بدون لب')}
+let curFam=null;
+function famSwitch(){const m=libGet().find(x=>x.name==curFam);if(!m||!m.variants)return;const k=keyOf(O),v=m.variants[k];if(v){V=JSON.parse(JSON.stringify(v.V));O=JSON.parse(JSON.stringify(v.O));ov=JSON.parse(JSON.stringify(v.ov));extra=JSON.parse(JSON.stringify(v.extra));sel=null;sync();draw();msg('حالت «'+keyName(k)+'» از خانواده بارگذاری شد')}else msg('حالت «'+keyName(k)+'» هنوز ثبت نشده؛ تنظیم کن و ثبت بزن')}
+function saveLib(){const n=$('mname').value.trim();if(!n){msg('اسم/کد لازم است');return}const old=libGet().find(m=>m.name==n);if(old&&old.variants&&old.variants[keyOf(O)]&&!confirm('«'+n+'» در این حالت قبلاً ثبت شده. جایگزین شود؟ (برای حفظ قبلی، اسم را عوض کن)'))return;const L=libGet().filter(m=>m.name!=n);const vr=(old&&old.variants)||(old?{[keyOf(old.O)]:old}:{});const rows=parts().map((p,i)=>Object.assign({row:i+1,name:p.name},cut(p)));vr[keyOf(O)]=JSON.parse(JSON.stringify({V,O,ov,extra,rows}));L.push({name:n,V,O,ov,extra,rows,variants:vr});localStorage.setItem('mb_lib_v1',JSON.stringify(L));curFam=n;libShow();msg('ثبت شد: '+n+' — '+keyName(keyOf(O))+' ('+Object.keys(vr).length+' از ۸ حالت)')}
+function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
+function libMerge(A){const L=libGet();A.forEach(m=>{const i=L.findIndex(x=>x.name==m.name);if(i<0)L.push(m);else{const o=L[i];o.variants=Object.assign({},o.variants||{},m.variants||{});}});localStorage.setItem('mb_lib_v1',JSON.stringify(L))}
+function libOut(){dl('library_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(libGet()),'application/json');msg('کل کتابخانه ذخیره شد')}
+function libInp(e){const f=e.files[0];if(!f)return;f.text().then(t=>{let A=JSON.parse(t);if(!Array.isArray(A))A=[A];libMerge(A);libShow();msg('کتابخانه بارگذاری شد: '+A.length+' مدل')})}
+function saveHtml(){const e=document.getElementById('embLib');e.textContent=JSON.stringify(libGet()).replace(/</g,'\\u003c');dl('model_builder_v34_saved_'+new Date().toISOString().slice(0,10)+'.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html');msg('فایل HTML همراه کتابخانه ذخیره شد')}
+try{libMerge(JSON.parse(document.getElementById('embLib').textContent||'[]'))}catch(x){}
+function libShow(){$('lib').innerHTML=libGet().map((m,i)=>`<div class="lib"><span style="cursor:pointer" onclick="loadL(${i})">${m.name}${m.variants?' <small style="color:#8a8">['+Object.keys(m.variants).length+'/۴]</small>':''}</span><span onclick="delL(${i})" style="cursor:pointer;color:#f66">×</span></div>`).join('')}
+function loadL(i){push();const m=libGet()[i];V=m.V;O=m.O;ov=m.ov;extra=m.extra;$('mname').value=m.name;curFam=m.name;sel=null;sync();draw()}
+function delL(i){const L=libGet();L.splice(i,1);localStorage.setItem('mb_lib_v1',JSON.stringify(L));libShow()}
+function newM(){push();V={H:900,W:800,D:350,T:16,P:2,n:2,HS:450,DU:450,DL:350};O={back:'stapl',asm:'SD',door:2,dir:'v',split:0,doorU:2,dirU:'v',lip:0,lipMM:20};ov={};extra=[];sel=null;curFam=null;sync();draw()}
+function exportJ(){const fm=libGet().find(x=>x.name==$('mname').value);const m={name:$('mname').value,variants:fm&&fm.variants,V,O,ov,extra,rows:parts().map((p,i)=>Object.assign({row:i+1,name:p.name},cut(p)))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(m,null,1)],{type:'application/json'}));a.download=(m.name||'model')+'.json';a.click()}
+$('vAl').value=AL;$('vRs').value=RS;$('vAl').oninput=$('vRs').oninput=viewSet;(function(){const L=document.getElementById('L'),h=document.getElementById('lsz');let w=+(localStorage.getItem('mb_lw')||230);L.style.width=w+'px';let d=null;h.onmousedown=e=>{d={x:e.clientX,w:L.offsetWidth};e.preventDefault()};window.addEventListener('mousemove',e=>{if(!d)return;const nw=Math.max(160,Math.min(600,d.w+e.clientX-d.x));L.style.width=nw+'px';draw()});window.addEventListener('mouseup',()=>{if(!d)return;localStorage.setItem('mb_lw',L.offsetWidth);d=null;draw()})})();
+// Dimensions, counts and optional features transcribed from 05_unit_library.json (mm).
+const catalog=[
+ ['wall_2_door','دیواری دودرب',800,720,320,2,0,2,'بدون پاخور و گولا'],
+ ['base_1_door','زمینی تک‌درب',450,720,560,1,0,1,'پاخور دارد؛ بدون گولا'],
+ ['base_2_door','زمینی دودرب',800,720,560,2,0,1,'پاخور دارد؛ بدون گولا'],
+ ['base_3_drawer','زمینی سه‌کشو',600,720,560,0,3,0,'پاخور دارد؛ بدون گولا. ارتفاع‌های ثبت‌شدهٔ کشو: ۱۴۰، ۲۸۵، ۲۸۵'],
+ ['base_gola_3_drawer','زمینی سه‌کشو با گولا',800,720,560,0,3,0,'پاخور دارد؛ گولای بالا L و وسط C. ارتفاع مرجع پروفیل‌ها: ۶۸ و ۷۲ میلی‌متر'],
+ ['tall_pantry','کمد قدی',600,2100,580,2,2,4,'پاخور دارد؛ گولای عمودی Double C سمت راست، عقب‌نشینی جانبی ۱۲ میلی‌متر'],
+ ['base_sink','زیرسینک دودرب',900,720,560,2,0,0,'پاخور دارد؛ بدون پشت و گولا']
+];
+const picker=$('tpl');picker.replaceChildren(new Option('انتخاب مدل برای پیش‌نمایش…',''),...catalog.map(([id,name])=>new Option(name,id)));
+function showTemplate(){if(!picker.value){leavePreview();return}const [id,name,w,h,d,n,k,s,features]=catalog.find(row=>row[0]===picker.value);$('tplInfo').textContent=`عرض ${w} · ارتفاع ${h} · عمق ${d} میلی‌متر\n${n} در · ${k} کشو · ${s} طبقه\n${features}`;$('tplApply').hidden=false;$('tplNote').textContent='شروع ویرایش: قواعد منو در مدل فعال در دسترس‌اند. ابتدا قطعات و ابعاد بدنه را بررسی کن.'}
+function leavePreview(){document.body.classList.remove('previewing');picker.value='';$('tplInfo').textContent='';$('tplNote').textContent='انتخاب الگو فقط پیش‌نمایش را تغییر می‌دهد.';$('tplApply').hidden=true;$('analysisTitle').textContent='جدول آنالیز';draw()}
+function renderUnit(){const row=catalog.find(r=>r[0]===picker.value);if(!row)return;const [id,name,w,h,d,doors,drawers]=row,svg=$('unitSvg'),a=Number($('turn').value)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),b=.30,q=Math.sqrt(1-b*b);let markup='';const pts=[];
+ const project=([x,y,z])=>[x*c+z*s, -y*q+b*(z*c-x*s)];
+ function face(v,color){const p=v.map(project);pts.push(...p);markup+=`<polygon points="${p.map(t=>t.join(',')).join(' ')}" fill="${color}" stroke="#443e39" stroke-width="2" stroke-linejoin="round"/>`}
+ function front(x,y,W,H,z,col){face([[x,y,z],[x+W,y,z],[x+W,y+H,z],[x,y+H,z]],col)}
+ function box(x,y,z,W,H,D,col){const side=s>=0?x:x+W;face([[side,y,z],[side,y,z+D],[side,y+H,z+D],[side,y+H,z]],'#9e8166');face([[x,y+H,z],[x+W,y+H,z],[x+W,y+H,z+D],[x,y+H,z+D]],'#dbc8ae');front(x,y,W,H,z+D,col)}
+ const pl=id==='wall_2_door'?0:h*.08; if(pl)box(w*.035,0,0,w*.93,pl,d*.88,'#665a50');box(0,pl,0,w,h,d,'#60564b');const gap=w*.012,gola=id.includes('gola'),drawerH=drawers?(doors?h*.32:h):0;let y=pl;
+ for(let j=0;j<drawers;j++){const H=drawerH*(drawers===3?[.4,.4,.2][j]:1/drawers);front(gap,y+gap,w-2*gap,H-gap*(gola?2.8:1.3),d+3,'#d4b18e');y+=H}
+ for(let j=0;j<doors;j++){const W=w/doors;front(j*W+gap*.6,y+gap,W-gap,h-drawerH-2*gap,d+3,id==='base_sink'?'#a9c3bf':'#d4b18e')}
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),left=Math.min(...xs),top=Math.min(...ys),width=Math.max(...xs)-left,height=Math.max(...ys)-top,pad=.08*Math.max(width,height);svg.setAttribute('viewBox',[left-pad,top-pad,width+2*pad,height+2*pad].join(' '));svg.setAttribute('aria-label','نمای سه‌بعدی '+name);svg.innerHTML=markup;$('previewName').textContent=name}
+$('turn').oninput=renderUnit;$('leavePreview').onclick=leavePreview;picker.onchange=()=>{showTemplate();if(!picker.value)return;document.body.classList.add('previewing');$('analysisTitle').textContent='جدول آنالیز مدل فعال (نه پیش‌نمایش)';renderUnit()};leavePreview();
+function unitPanel(){const row=catalog.find(r=>r[0]===O.template);$('unitRules').hidden=!row;if(!row)return;const labels={sides:'پهلوها',bottom:'کف',top:'سقف',rails:'قیدها',shelf:'طبقات',door:'درها',drawer:'نمای کشو'};$('groups').innerHTML=Object.entries(labels).filter(([k])=>k!=='drawer'||row[6]).map(([k,t])=>`<label style="display:inline-block;padding:3px"><input type="checkbox" ${!(O.off||[]).includes(k)?'checked':''} onchange="toggleGroup('${k}',this.checked)">${t}</label>`).join('');$('unitHint').textContent=row[0]==='wall_2_door'?'':'H ارتفاع بدنهٔ در حال ویرایش است. پاخور، گولا و یراق در آنالیز محاسبه نشده‌اند؛ قبل از برش بررسی کن.';$('drawerForm').innerHTML=!row[6]||O.off?.includes('drawer')?'':`<h4>نمای کشو · ابعاد دستی (mm)</h4><small>از پایین به بالا. تا عرض، ارتفاع، ضخامت و تراز لبهٔ پایین را وارد نکنی، نما وارد آنالیز نمی‌شود. لولا و فرمول در روی کشو اعمال نمی‌شود. جعبه و ریل محاسبه نمی‌شوند.${row[5]?' ابعاد و محل درهای بالای کشو را نیز در جدول و کارت قطعه تنظیم کن.':''}</small>`+Array.from({length:row[6]},(_,i)=>`<fieldset><legend>کشو ${i+1}</legend>${Object.entries({w:'عرض',h:'ارتفاع',t:'ضخامت',y:'تراز از کف'}).map(([k,t])=>`<label>${t}<input type="number" min="${k==='y'?0:0.1}" step="any" value="${Number.isFinite(O.fronts?.[i]?.[k])?O.fronts[i][k]:''}" onchange="frontEdit(${i},'${k}',this)"></label>`).join('')}${O.removed?.includes('drawer'+i)?`<button onclick="restoreFront(${i})">بازگرداندن نمای حذف‌شده</button>`:''}</fieldset>`).join('')}
+function toggleGroup(k,on){push();O.off=(O.off||[]).filter(x=>x!==k);if(!on)O.off.push(k);sel=null;sync();draw()}
+function restoreFront(i){push();O.removed=O.removed.filter(id=>id!=='drawer'+i);delete ov['drawer'+i];sync();draw()}
+function frontEdit(i,k,input){if(!input.checkValidity()){input.reportValidity();return}push();const f=(O.fronts[i]||={});if(input.value==='')delete f[k];else f[k]=Number(input.value);const field={w:'sx',h:'sy',t:'sz',y:'py'}[k];if(ov['drawer'+i])delete ov['drawer'+i][field];table();draw();card()}
+$('tplApply').onclick=()=>{const [id,name,w,h,d,n,k,s]=catalog.find(r=>r[0]===picker.value)||[];if(!id||!confirm('مدل فعال با «'+name+'» جایگزین شود؟ کتابخانهٔ ذخیره‌شده تغییر نمی‌کند. با Undo می‌توانی برگردی.'))return;push();V={W:w,H:h,D:d,T:V.T,P:V.P,n,HS:h/2,DU:d,DL:d};O={template:id,fronts:Array.from({length:k},()=>({})),asm:O.asm,back:id==='base_sink'?'none':id==='wall_2_door'?'groove':O.back,door:n,dir:'v',split:0,doorU:2,dirU:'v',lip:0,lipMM:20,fl:s};ov={};extra=[];sel=null;actSec=null;curFam=null;$('mname').value=name;sync();leavePreview();msg('مدل جدید از الگو ساخته شد؛ هنوز در کتابخانه ثبت نشده است.')};
+window.onresize=draw;libShow();table();draw();
+snapUI();
+</script></body></html>
